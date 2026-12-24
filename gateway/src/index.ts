@@ -1,2 +1,2 @@
-// Ingest gateway: WebSocket in -> Kafka session-events -> Redis live state -> dashboard pub/sub
-// TODO: WS server, Kafka producer/consumer, diagnosis rules engine
+// websocket in -> kafka -> redis live state -> dashboard
+// TODO: ws server, kafka producer/consumer, diagnosis rules
