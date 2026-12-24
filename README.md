@@ -1,54 +1,55 @@
-# CallLens 🔍📞
+# calllens
 
-**Open-source WebRTC debugging & live call dashboard. Free forever. All features. No paid tier.**
+WebRTC debugging dashboard. Self-hosted, MIT, no paid tier — everything's in the repo.
 
-Drop a tiny SDK into any WebRTC app and watch calls live: ICE candidate pairs,
-bitrate / jitter / packet loss / RTT charts, freeze detection, and plain-English
-diagnosis — *"UDP blocked, fell back to TURN over TCP"*, *"symmetric NAT"*,
-*"40% audio concealment — it's the network, not the codec"*.
+I work on call/media stuff and got tired of the same loop: call fails, someone
+sends a webrtc-internals dump, I stare at 4000 lines of JSON trying to figure
+out if it was NAT, the firewall eating UDP, expired TURN creds, or just a bad
+network. The tools that read dumps for you charge $199/mo for the useful part.
 
-Also includes:
-- **Dump analyzer** — drag a `chrome://webrtc-internals` dump, get a readable timeline. Offline, no signup.
-- **Network checker** — shareable link: will calls work on this network? STUN/TURN reachability, UDP/TCP/TLS, NAT type.
+So this does that part for free.
 
-## Quick start (self-host)
+## What it does
+
+- **Dump analyzer** — drag a `chrome://webrtc-internals` dump into the page.
+  You get a diagnosis in plain English ("UDP blocked, fell back to TURN over
+  TCP", "symmetric NAT, you need TURN here"), the ICE pairs table, and
+  bitrate/loss/RTT charts. Runs entirely in your browser, nothing is uploaded.
+- **Live dashboard** (in progress) — small JS SDK you drop into your app. It
+  wraps RTCPeerConnection, samples getStats, streams sessions to the gateway.
+  Watch calls live, search old ones.
+- **Network checker** (planned) — a link you send a customer. Tells you if
+  calls will work on their network: STUN/TURN reachability, UDP vs TCP vs
+  TLS, NAT type.
+
+## Run it
 
 ```bash
 docker compose up -d
-# dashboard → http://localhost:8080
+# dashboard on http://localhost:8080
 ```
 
-## Add the SDK
+The analyzer on its own is just `analyzer/index.html` — open it, drop a dump,
+or hit "load sample dump" to see what the output looks like.
 
-```html
-<script src="https://your-calllens.example.com/sdk.js"></script>
-<script>
-  CallLens.init({ server: 'wss://your-calllens.example.com/ingest', app: 'my-app' });
-  // wraps RTCPeerConnection automatically — nothing else to change
-</script>
-```
-
-## Architecture
+## How it's put together
 
 ```
-Browser SDK ──WebSocket──▶ Ingest gateway ──▶ Kafka (session events)
-                                                  │
-                              ┌───────────────────┼───────────────────┐
-                              ▼                   ▼                   ▼
-                        Redis (live state,   Postgres (history,   Diagnosis engine
-                        pub/sub, presence)   search)              (rules → plain English)
-                              │
-                              ▼
-                        Angular dashboard (live charts, session timeline)
+sdk (browser) --websocket--> gateway --kafka--> session events
+                                                |
+                        redis (live state) -----+----- postgres (history)
+                                                |
+                                          dashboard (angular)
 ```
 
-## Why
+Kafka because session events need buffering and replay, Redis because the
+dashboard needs live state without hammering Postgres. If you only want the
+analyzer you need none of this.
 
-Deploying call services hurts: firewalls eat UDP, TURN creds expire, NATs lie,
-and `webrtc-internals` dumps are unreadable. Existing tools paywall the good
-analysis. CallLens is the free, self-hostable alternative — built by someone
-who has debugged these at 2 AM.
+## Status
 
-## License
+Early. Analyzer works on sample data, real dump parsing is next. Live
+dashboard is scaffolded, not done. Issues and PRs welcome, especially real
+dumps that break the parser (scrub IPs first).
 
-MIT. Free forever, never monetized.
+MIT licensed.
