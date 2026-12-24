@@ -1,0 +1,1 @@
+{"name":"@calllens/gateway","private":true,"type":"module","scripts":{"dev":"tsx watch src/index.ts","start":"node dist/index.js"},"dependencies":{"kafkajs":"^2.2.4","redis":"^4.7.0","pg":"^8.13.0","ws":"^8.18.0"},"devDependencies":{"tsx":"^4.19.0","typescript":"^5.7.0"}}
