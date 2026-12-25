@@ -1,24 +1,144 @@
-<!doctype html><meta charset="utf-8"><title>CallLens — Dump Analyzer</title>
+<!doctype html><meta charset="utf-8"><title>calllens — dump analyzer</title>
 <style>body{font-family:'Google Sans',Roboto,Arial,sans-serif;background:#0d1117;color:#e6edf3;margin:0;padding:24px}h1{font-size:22px}.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin:14px 0}.bad{color:#ff7b72}.warn{color:#ffa657}.ok{color:#3fb950}code{font-family:ui-monospace,Consolas,monospace;color:#8ef6d2}canvas{width:100%;height:120px}table{border-collapse:collapse}td,th{padding:6px 12px;border-bottom:1px solid #30363d;text-align:left}#drop{border:2px dashed #30363d;border-radius:12px;padding:28px;text-align:center}</style>
 <h1>calllens — dump analyzer</h1>
-<div id="drop">Drag a <code>webrtc-internals</code> dump here — or <button onclick="loadSample()">load sample dump</button></div>
+<div id="drop">Drag a <code>webrtc-internals</code> dump here — or <button onclick="loadSample()">load sample dump</button><br><small>Runs in your browser. Nothing is uploaded.</small></div>
 <div id="out"></div>
 <script>
+// Real dumps: PeerConnections[id].stats is keyed "<statId>-<field>", each entry
+// {startTime, endTime, statsType, values} with values double-encoded as a JSON
+// string. Rebuild the getStats objects from those per-field series.
+function parseValues(v){if(Array.isArray(v))return v;try{const p=JSON.parse(v);return Array.isArray(p)?p:[p]}catch(e){return[v]}}
+function rebuildStats(stats){
+ const byId={};
+ for(const [key,entry] of Object.entries(stats||{})){
+  const i=key.lastIndexOf('-');if(i<0||!entry||typeof entry!=='object')continue;
+  const id=key.slice(0,i),field=key.slice(i+1);
+  byId[id]=byId[id]||{id,type:entry.statsType,fields:{}};
+  byId[id].type=byId[id].type||entry.statsType;
+  byId[id].fields[field]=parseValues(entry.values);
+ }
+ return Object.values(byId);
+}
+const last=(o,f)=>{const v=o&&o.fields[f];return v&&v.length?v[v.length-1]:undefined};
+const series=(o,f)=>(o&&o.fields[f])||[];
+function rateKbps(o,f){const v=series(o,f),t=series(o,'timestamp'),out=[];
+ for(let i=1;i<v.length;i++){const dt=(t[i]-t[i-1])/1000;if(dt>0&&v[i]>=v[i-1])out.push(Math.round((v[i]-v[i-1])*8/dt/1000))}return out}
+function lossSeries(o){const lost=series(o,'packetsLost'),recv=series(o,'packetsReceived'),out=[];
+ for(let i=1;i<lost.length;i++){const dl=lost[i]-lost[i-1],dr=(recv[i]||0)-(recv[i-1]||0);
+  if(dl>=0&&dr>=0&&(dl+dr)>0)out.push(Math.round(1000*dl/(dl+dr))/10)}return out}
+function parseConfig(pc){let c=pc.rtcConfiguration;
+ if(typeof c==='string'){try{c=JSON.parse(c)}catch(e){c=null}}
+ const servers=(c&&c.iceServers)||[];
+ const urls=servers.flatMap(s=>[].concat(s.urls||s.url||[]));
+ return{hasTurn:urls.some(u=>/^turns?:/i.test(u)),hasStun:urls.some(u=>/^stun:/i.test(u)),serverCount:urls.length}}
+function candLabel(c){if(!c)return '?';
+ return [last(c,'candidateType'),last(c,'address')&&last(c,'port')?last(c,'address')+':'+last(c,'port'):null,
+  last(c,'relayProtocol')?'via '+last(c,'relayProtocol'):last(c,'protocol')].filter(Boolean).join(' ')}
+function normalizeReal(dump){
+ const pcs=dump.PeerConnections||{};
+ const entries=Array.isArray(pcs)?pcs.map((pc,i)=>[String(i),pc]):Object.entries(pcs);
+ // longest-lived connection with actual stats wins; a dump often holds a
+ // dead first attempt next to the call that mattered
+ let best=null;
+ for(const [id,pc] of entries){
+  const objs=rebuildStats(pc.stats);if(!objs.length)continue;
+  const times=objs.flatMap(o=>series(o,'timestamp')).filter(Number.isFinite);
+  const span=times.length?Math.max(...times)-Math.min(...times):0;
+  if(!best||span>best.span)best={id,pc,objs,span,times};
+ }
+ if(!best)return null;
+ const {pc,objs}=best,byId=Object.fromEntries(objs.map(o=>[o.id,o]));
+ const ofType=t=>objs.filter(o=>o.type===t);
+ const transport=ofType('transport')[0];
+ const selectedId=transport&&last(transport,'selectedCandidatePairId');
+ const pairs=ofType('candidate-pair').map(p=>{
+  const local=byId[last(p,'localCandidateId')],remote=byId[last(p,'remoteCandidateId')];
+  return{local:candLabel(local),remote:candLabel(remote),state:last(p,'state')||'?',
+   nominated:!!last(p,'nominated')||p.id===selectedId,
+   localType:local&&last(local,'candidateType'),remoteType:remote&&last(remote,'candidateType'),
+   protocol:local&&(last(local,'relayProtocol')||last(local,'protocol')),
+   rttMs:last(p,'currentRoundTripTime')!=null?Math.round(last(p,'currentRoundTripTime')*1000):undefined,
+   obj:p}});
+ const inbound=ofType('inbound-rtp'),outbound=ofType('outbound-rtp');
+ const videoOut=outbound.find(o=>last(o,'kind')==='video')||outbound[0];
+ const audioIn=inbound.find(o=>last(o,'kind')==='audio');
+ const codecObj=videoOut&&byId[last(videoOut,'codecId')];
+ const nom=pairs.find(p=>p.nominated);
+ const log=pc.updateLog||[];
+ const iceStates=log.filter(e=>/iceconnectionstatechange/i.test(e.type||'')).map(e=>String(e.value));
+ const conceal=audioIn&&last(audioIn,'totalSamplesReceived')?
+  100*(last(audioIn,'concealedSamples')||0)/last(audioIn,'totalSamplesReceived'):undefined;
+ return{
+  durationSec:best.span?Math.round(best.span/1000):undefined,
+  codec:codecObj?last(codecObj,'mimeType'):undefined,
+  resolution:videoOut&&last(videoOut,'frameWidth')?last(videoOut,'frameWidth')+'x'+last(videoOut,'frameHeight'):undefined,
+  url:pc.url,config:parseConfig(pc),iceStates,pairs,inbound,outbound,
+  qualityLimitation:videoOut&&last(videoOut,'qualityLimitationReason'),
+  freezeCount:inbound.reduce((n,o)=>n+(last(o,'freezeCount')||0),0),
+  concealmentPct:conceal,
+  maxJitterMs:inbound.length?Math.round(1000*Math.max(...inbound.flatMap(o=>series(o,'jitter')).filter(Number.isFinite),0)):undefined,
+  series:{bitrateKbps:videoOut?rateKbps(videoOut,'bytesSent'):[],
+   lossPct:inbound.length?lossSeries(inbound.sort((a,b)=>(last(b,'packetsReceived')||0)-(last(a,'packetsReceived')||0))[0]):[],
+   rttMs:nom?series(nom.obj,'currentRoundTripTime').map(v=>Math.round(v*1000)):[]}};
+}
+function normalizeSample(dump){
+ const pc=Object.values(dump.PeerConnections)[0];
+ return{durationSec:pc.durationSec,codec:pc.codec,resolution:pc.resolution,config:null,iceStates:[],
+  pairs:(pc.iceCandidatePairs||[]).map(p=>({...p,localType:p.local.split(' ')[0],
+   protocol:p.local.split(' ').pop()})),
+  series:pc.series||{bitrateKbps:[],lossPct:[],rttMs:[]},
+  concealmentPct:pc.series&&pc.series.concealmentPct?Math.max(...pc.series.concealmentPct):undefined};
+}
+function isRealDump(dump){const pc=Object.values(dump.PeerConnections||{})[0];
+ return !!(pc&&pc.stats&&Object.keys(pc.stats).length)}
+function diagnose(s){
+ const d=[],nom=s.pairs.find(p=>p.nominated);
+ if(s.config&&!s.config.hasTurn)d.push(['warn','No TURN server configured',
+  'iceServers has no turn: entry, so this call can only connect when a direct path exists. Symmetric NAT or a UDP-blocking firewall will kill it.']);
+ if(!nom&&s.pairs.length)d.push(['bad','ICE never nominated a pair',
+  'No candidate pair was selected — the call never connected. '+(s.iceStates.length?'ICE states seen: '+s.iceStates.join(' → ')+'.':'')]);
+ if(nom&&nom.localType==='relay'&&/tcp|tls/i.test(nom.protocol||''))d.push(['bad','UDP blocked — call fell back to TURN over '+String(nom.protocol).toUpperCase(),
+  'Direct UDP and STUN paths failed; media is relayed over TCP/TLS. Check firewall UDP egress and TURN UDP 3478.']);
+ else if(nom&&nom.localType==='relay')d.push(['warn','Media relayed through TURN',
+  'No direct path worked, so everything goes through the relay. Works, but adds latency and TURN bandwidth cost.']);
+ if(nom&&nom.localType==='relay'&&s.pairs.some(p=>p.state==='failed'&&p.localType==='srflx'))
+  d.push(['warn','Symmetric NAT suspected','Server-reflexive candidates were gathered but their pairs failed, and only relay worked. TURN is required for this network.']);
+ if(s.iceStates.some(v=>/failed/i.test(v)))d.push(['bad','ICE reported failed','The event log shows iceconnectionstatechange: failed.']);
+ else if(s.iceStates.some(v=>/disconnected/i.test(v)))d.push(['warn','ICE disconnected mid-call','The event log shows a disconnected state — consent checks stopped getting through for a while.']);
+ const maxLoss=s.series.lossPct.length?Math.max(...s.series.lossPct):0;
+ if(maxLoss>5)d.push(['bad','Packet loss spiked to '+maxLoss+'%','Loss at that level is audible/visible — check whether jitter and RTT rose with it (congestion) or not (path problem).']);
+ if(s.concealmentPct>10)d.push(['warn','Audio concealment hit '+Math.round(s.concealmentPct)+'%','The receiver hid missing audio; users heard robotic or choppy sound.']);
+ if(s.maxJitterMs>50)d.push(['warn','Jitter reached '+s.maxJitterMs+' ms','Arrival timing varied a lot; the jitter buffer had to grow or drop audio.']);
+ const maxRtt=s.series.rttMs.length?Math.max(...s.series.rttMs):0;
+ if(maxRtt>300)d.push(['warn','Round-trip time reached '+maxRtt+' ms','Conversation delay becomes noticeable past ~300 ms. A nearer TURN/SFU region usually fixes this.']);
+ if(s.qualityLimitation&&s.qualityLimitation!=='none')d.push(['warn','Encoder limited by '+s.qualityLimitation,
+  s.qualityLimitation==='bandwidth'?'The sender cut quality because estimated bandwidth dropped.':'The sender cut quality because the device could not keep up.']);
+ if(s.freezeCount>0)d.push(['warn',s.freezeCount+' video freeze'+(s.freezeCount>1?'s':''),'The decoder stalled waiting for frames.']);
+ if(!d.length)d.push(['ok','No major problems found','ICE, loss and jitter all within healthy ranges.']);
+ return d;
+}
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadSample(){render(await (await fetch('sample-dump.json')).json())}
 document.getElementById('drop').ondragover=e=>e.preventDefault();
-document.getElementById('drop').ondrop=async e=>{e.preventDefault();render(JSON.parse(await e.dataTransfer.files[0].text()))};
-function diagnose(pc){const d=[];const pairs=pc.iceCandidatePairs||[];const nom=pairs.find(p=>p.nominated);
- if(nom&&/relay.*tcp/i.test(nom.local))d.push(['bad','UDP blocked — call fell back to TURN over TCP','Direct UDP and STUN paths failed; media is relayed over TCP. Check firewall UDP egress and TURN UDP 3478.']);
- if(pairs.some(p=>p.state==='failed'&&/srflx/.test(p.local)))d.push(['warn','Symmetric NAT suspected','Server-reflexive candidates were gathered but pairs failed. TURN is required for this network.']);
- const s=pc.series;if(s){const maxLoss=Math.max(...s.lossPct);if(maxLoss>5)d.push(['bad',`Packet loss spiked to ${maxLoss}%`,'Loss concentrated mid-call with jitter/RTT rising together — network congestion, not codec.']);
- const maxConc=Math.max(...s.concealmentPct);if(maxConc>10)d.push(['warn',`Audio concealment hit ${maxConc}%`,'Receiver hid missing audio. Users heard robotic/choppy sound during the spike.']);}
- if(!d.length)d.push(['ok','No major problems found','ICE, loss and jitter all within healthy ranges.']);return d}
-function chart(id,data,color,label){const c=document.getElementById(id),x=c.getContext('2d');c.width=c.offsetWidth*2;c.height=240;const max=Math.max(...data)*1.15;x.strokeStyle=color;x.lineWidth=3;x.beginPath();data.forEach((v,i)=>{const px=i/(data.length-1)*c.width,py=c.height-(v/max)*c.height;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.fillStyle='#8b949e';x.font='24px monospace';x.fillText(label+'  max '+Math.max(...data),12,30)}
-function render(dump){const pc=Object.values(dump.PeerConnections)[0];const diag=diagnose(pc);
+document.getElementById('drop').ondrop=async e=>{e.preventDefault();
+ try{render(JSON.parse(await e.dataTransfer.files[0].text()))}
+ catch(err){document.getElementById('out').innerHTML='<div class="card bad">Could not parse that file as JSON.</div>'}};
+function chart(id,data,color,label){const c=document.getElementById(id);if(!c||data.length<2)return;
+ const x=c.getContext('2d');c.width=c.offsetWidth*2;c.height=240;const max=Math.max(...data)*1.15||1;
+ x.strokeStyle=color;x.lineWidth=3;x.beginPath();
+ data.forEach((v,i)=>{const px=i/(data.length-1)*c.width,py=c.height-(v/max)*c.height;i?x.lineTo(px,py):x.moveTo(px,py)});
+ x.stroke();x.fillStyle='#8b949e';x.font='24px monospace';x.fillText(label+'  max '+Math.max(...data),12,30)}
+function render(dump){
+ const s=isRealDump(dump)?normalizeReal(dump):normalizeSample(dump);
+ if(!s){document.getElementById('out').innerHTML='<div class="card bad">No peer connection stats in this dump. Open webrtc-internals before the call starts, then create the dump.</div>';return}
+ const diag=diagnose(s);
  document.getElementById('out').innerHTML=`
- <div class="card"><b>Session</b> · ${pc.durationSec}s · ${pc.codec} · ${pc.resolution}</div>
- <div class="card"><h3>Diagnosis</h3>${diag.map(d=>`<p class="${d[0]}"><b>${d[0]==='bad'?'[bad]':d[0]==='warn'?'[warn]':'[ok]'} ${d[1]}</b><br><span style="color:#c9d1d9">${d[2]}</span></p>`).join('')}</div>
- <div class="card"><h3>ICE candidate pairs</h3><table><tr><th>Local</th><th>Remote</th><th>State</th></tr>${pc.iceCandidatePairs.map(p=>`<tr><td><code>${p.local}</code></td><td><code>${p.remote}</code></td><td class="${p.state==='succeeded'?'ok':'bad'}">${p.state}${p.nominated?' (nominated)':''}</td></tr>`).join('')}</table></div>
+ <div class="card"><b>Session</b>${s.durationSec!=null?' · '+s.durationSec+'s':''}${s.codec?' · '+esc(s.codec):''}${s.resolution?' · '+esc(s.resolution):''}${s.url?' · '+esc(s.url):''}</div>
+ <div class="card"><h3>Diagnosis</h3>${diag.map(d=>`<p class="${d[0]}"><b>[${d[0]}] ${esc(d[1])}</b><br><span style="color:#c9d1d9">${esc(d[2])}</span></p>`).join('')}</div>
+ <div class="card"><h3>ICE candidate pairs</h3><table><tr><th>Local</th><th>Remote</th><th>State</th><th>RTT</th></tr>${s.pairs.map(p=>`<tr><td><code>${esc(p.local)}</code></td><td><code>${esc(p.remote)}</code></td><td class="${p.state==='succeeded'?'ok':'bad'}">${esc(p.state)}${p.nominated?' (nominated)':''}</td><td>${p.rttMs!=null?p.rttMs+' ms':''}</td></tr>`).join('')}</table></div>
  <div class="card"><canvas id="c1"></canvas><canvas id="c2"></canvas><canvas id="c3"></canvas></div>`;
- chart('c1',pc.series.bitrateKbps,'#3fb950','bitrate kbps');chart('c2',pc.series.lossPct,'#ff7b72','loss %');chart('c3',pc.series.rttMs,'#ffa657','RTT ms')}
+ chart('c1',s.series.bitrateKbps,'#3fb950','bitrate kbps');
+ chart('c2',s.series.lossPct,'#ff7b72','loss %');
+ chart('c3',s.series.rttMs,'#ffa657','RTT ms');
+}
 </script>

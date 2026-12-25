@@ -1,0 +1,358 @@
+{
+ "getUserMedia": [],
+ "PeerConnections": {
+  "1-1": {
+   "rtcConfiguration": "{\"iceServers\": [{\"urls\": \"stun:stun.example.com:3478\"}]}",
+   "url": "https://example.com/call",
+   "stats": {
+    "LC1-candidateType": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[\"relay\", \"relay\", \"relay\", \"relay\", \"relay\", \"relay\", \"relay\", \"relay\", \"relay\", \"relay\"]"
+    },
+    "LC1-address": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[\"203.0.113.8\", \"203.0.113.8\", \"203.0.113.8\", \"203.0.113.8\", \"203.0.113.8\", \"203.0.113.8\", \"203.0.113.8\", \"203.0.113.8\", \"203.0.113.8\", \"203.0.113.8\"]"
+    },
+    "LC1-port": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[5349, 5349, 5349, 5349, 5349, 5349, 5349, 5349, 5349, 5349]"
+    },
+    "LC1-protocol": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[\"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\"]"
+    },
+    "LC1-relayProtocol": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[\"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\", \"tcp\"]"
+    },
+    "LC1-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    },
+    "LC2-candidateType": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[\"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\"]"
+    },
+    "LC2-address": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[\"49.37.10.2\", \"49.37.10.2\", \"49.37.10.2\", \"49.37.10.2\", \"49.37.10.2\", \"49.37.10.2\", \"49.37.10.2\", \"49.37.10.2\", \"49.37.10.2\", \"49.37.10.2\"]"
+    },
+    "LC2-port": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[54321, 54321, 54321, 54321, 54321, 54321, 54321, 54321, 54321, 54321]"
+    },
+    "LC2-protocol": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[\"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\"]"
+    },
+    "LC2-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "local-candidate",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    },
+    "RC1-candidateType": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "remote-candidate",
+     "values": "[\"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\", \"srflx\"]"
+    },
+    "RC1-address": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "remote-candidate",
+     "values": "[\"198.51.100.4\", \"198.51.100.4\", \"198.51.100.4\", \"198.51.100.4\", \"198.51.100.4\", \"198.51.100.4\", \"198.51.100.4\", \"198.51.100.4\", \"198.51.100.4\", \"198.51.100.4\"]"
+    },
+    "RC1-port": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "remote-candidate",
+     "values": "[62000, 62000, 62000, 62000, 62000, 62000, 62000, 62000, 62000, 62000]"
+    },
+    "RC1-protocol": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "remote-candidate",
+     "values": "[\"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\", \"udp\"]"
+    },
+    "RC1-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "remote-candidate",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    },
+    "CP1-localCandidateId": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[\"LC1\", \"LC1\", \"LC1\", \"LC1\", \"LC1\", \"LC1\", \"LC1\", \"LC1\", \"LC1\", \"LC1\"]"
+    },
+    "CP1-remoteCandidateId": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[\"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\"]"
+    },
+    "CP1-state": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[\"succeeded\", \"succeeded\", \"succeeded\", \"succeeded\", \"succeeded\", \"succeeded\", \"succeeded\", \"succeeded\", \"succeeded\", \"succeeded\"]"
+    },
+    "CP1-nominated": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[true, true, true, true, true, true, true, true, true, true]"
+    },
+    "CP1-currentRoundTripTime": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11000000000000001, 0.12, 0.13]"
+    },
+    "CP1-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    },
+    "CP2-localCandidateId": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[\"LC2\", \"LC2\", \"LC2\", \"LC2\", \"LC2\", \"LC2\", \"LC2\", \"LC2\", \"LC2\", \"LC2\"]"
+    },
+    "CP2-remoteCandidateId": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[\"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\", \"RC1\"]"
+    },
+    "CP2-state": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[\"failed\", \"failed\", \"failed\", \"failed\", \"failed\", \"failed\", \"failed\", \"failed\", \"failed\", \"failed\"]"
+    },
+    "CP2-nominated": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[false, false, false, false, false, false, false, false, false, false]"
+    },
+    "CP2-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "candidate-pair",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    },
+    "T1-selectedCandidatePairId": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "transport",
+     "values": "[\"CP1\", \"CP1\", \"CP1\", \"CP1\", \"CP1\", \"CP1\", \"CP1\", \"CP1\", \"CP1\", \"CP1\"]"
+    },
+    "T1-iceState": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "transport",
+     "values": "[\"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\"]"
+    },
+    "T1-dtlsState": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "transport",
+     "values": "[\"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\", \"connected\"]"
+    },
+    "T1-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "transport",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    },
+    "COT1-mimeType": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "codec",
+     "values": "[\"video/VP8\", \"video/VP8\", \"video/VP8\", \"video/VP8\", \"video/VP8\", \"video/VP8\", \"video/VP8\", \"video/VP8\", \"video/VP8\", \"video/VP8\"]"
+    },
+    "COT1-payloadType": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "codec",
+     "values": "[96, 96, 96, 96, 96, 96, 96, 96, 96, 96]"
+    },
+    "COT1-clockRate": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "codec",
+     "values": "[90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000, 90000]"
+    },
+    "COT1-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "codec",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    },
+    "OT1-kind": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "outbound-rtp",
+     "values": "[\"video\", \"video\", \"video\", \"video\", \"video\", \"video\", \"video\", \"video\", \"video\", \"video\"]"
+    },
+    "OT1-codecId": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "outbound-rtp",
+     "values": "[\"COT1\", \"COT1\", \"COT1\", \"COT1\", \"COT1\", \"COT1\", \"COT1\", \"COT1\", \"COT1\", \"COT1\"]"
+    },
+    "OT1-bytesSent": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "outbound-rtp",
+     "values": "[0, 200000, 400000, 600000, 800000, 1000000, 1200000, 1400000, 1600000, 1800000]"
+    },
+    "OT1-frameWidth": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "outbound-rtp",
+     "values": "[1280, 1280, 1280, 1280, 1280, 1280, 1280, 1280, 1280, 1280]"
+    },
+    "OT1-frameHeight": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "outbound-rtp",
+     "values": "[720, 720, 720, 720, 720, 720, 720, 720, 720, 720]"
+    },
+    "OT1-qualityLimitationReason": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "outbound-rtp",
+     "values": "[\"bandwidth\", \"bandwidth\", \"bandwidth\", \"bandwidth\", \"bandwidth\", \"bandwidth\", \"bandwidth\", \"bandwidth\", \"bandwidth\", \"bandwidth\"]"
+    },
+    "OT1-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "outbound-rtp",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    },
+    "IT1-kind": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[\"video\", \"video\", \"video\", \"video\", \"video\", \"video\", \"video\", \"video\", \"video\", \"video\"]"
+    },
+    "IT1-packetsReceived": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[0, 100, 200, 300, 400, 500, 600, 700, 800, 900]"
+    },
+    "IT1-packetsLost": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[0, 0, 0, 0, 0, 20, 20, 20, 20, 20]"
+    },
+    "IT1-jitter": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08, 0.08]"
+    },
+    "IT1-freezeCount": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[2, 2, 2, 2, 2, 2, 2, 2, 2, 2]"
+    },
+    "IT1-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    },
+    "IT2-kind": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[\"audio\", \"audio\", \"audio\", \"audio\", \"audio\", \"audio\", \"audio\", \"audio\", \"audio\", \"audio\"]"
+    },
+    "IT2-packetsReceived": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[0, 100, 200, 300, 400, 500, 600, 700, 800, 900]"
+    },
+    "IT2-packetsLost": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+    },
+    "IT2-jitter": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01]"
+    },
+    "IT2-concealedSamples": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500]"
+    },
+    "IT2-totalSamplesReceived": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000, 10000]"
+    },
+    "IT2-timestamp": {
+     "startTime": 1000,
+     "endTime": 1009,
+     "statsType": "inbound-rtp",
+     "values": "[1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]"
+    }
+   },
+   "updateLog": [
+    {
+     "time": "t0",
+     "type": "iceconnectionstatechange",
+     "value": "checking"
+    },
+    {
+     "time": "t1",
+     "type": "iceconnectionstatechange",
+     "value": "connected"
+    },
+    {
+     "time": "t2",
+     "type": "iceconnectionstatechange",
+     "value": "disconnected"
+    }
+   ]
+  }
+ }
+}

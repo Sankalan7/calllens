@@ -48,8 +48,8 @@ analyzer you need none of this.
 
 ## Status
 
-Early. Analyzer works on sample data, real dump parsing is next. Live
-dashboard is scaffolded, not done. Issues and PRs welcome, especially real
+Early. Analyzer parses real webrtc-internals dumps (and the bundled sample).
+Live dashboard is scaffolded, not done. Issues and PRs welcome, especially real
 dumps that break the parser (scrub IPs first).
 
 MIT licensed.
